@@ -31,7 +31,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
         ].join("\n"),
       },
       {
-        name: "🛡️ Founder / Senior Mod / Mod",
+        name: "🛡️ Founder / Senior Mod",
         value: [
           "`/league` — League standings",
           "`/addteam [name] [owner] [captain] [strikes]` — Create a new crew",
