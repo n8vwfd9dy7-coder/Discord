@@ -2,6 +2,7 @@ import { SlashCommandBuilder, ChatInputCommandInteraction } from "discord.js";
 import { db, crewsTable, crewMembersTable } from "@workspace/db";
 import { eq, ilike, and } from "drizzle-orm";
 import { scwEmbed } from "../embed";
+import { postToLogChannel } from "../logChannel";
 
 export const data = new SlashCommandBuilder()
   .setName("promote")
@@ -57,4 +58,8 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     .setTimestamp();
 
   await interaction.editReply({ embeds: [embed] });
+
+  if (interaction.guildId) {
+    await postToLogChannel(interaction.client, interaction.guildId, "transactions", embed);
+  }
 }

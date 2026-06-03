@@ -2,6 +2,7 @@ import { SlashCommandBuilder, ChatInputCommandInteraction } from "discord.js";
 import { db, crewsTable, matchesTable, crewMembersTable } from "@workspace/db";
 import { eq, and } from "drizzle-orm";
 import { scwEmbed } from "../embed";
+import { postToLogChannel } from "../logChannel";
 
 export const data = new SlashCommandBuilder()
   .setName("match-results")
@@ -61,4 +62,8 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     .setTimestamp();
 
   await interaction.editReply({ embeds: [embed] });
+
+  if (interaction.guildId) {
+    await postToLogChannel(interaction.client, interaction.guildId, "scores", embed);
+  }
 }

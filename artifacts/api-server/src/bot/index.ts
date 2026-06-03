@@ -27,6 +27,7 @@ import * as unstrike from "./commands/unstrike";
 import * as suspend from "./commands/suspend";
 import * as bail from "./commands/bail";
 import * as setup from "./commands/setup";
+import * as setChannel from "./commands/set-channel";
 
 type Command = {
   data: { name: string; toJSON: () => RESTPostAPIApplicationCommandsJSONBody };
@@ -52,6 +53,7 @@ const ALL_COMMANDS: Command[] = [
   suspend,
   bail,
   setup,
+  setChannel,
 ];
 
 const commands = new Collection<string, Command>();

@@ -3,6 +3,7 @@ import { db, crewsTable, crewMembersTable } from "@workspace/db";
 import { eq, ilike } from "drizzle-orm";
 import { isMod } from "../permissions";
 import { scwEmbed } from "../embed";
+import { postToLogChannel } from "../logChannel";
 
 export const data = new SlashCommandBuilder()
   .setName("disband-crew")
@@ -43,4 +44,8 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     .setTimestamp();
 
   await interaction.editReply({ embeds: [embed] });
+
+  if (interaction.guildId) {
+    await postToLogChannel(interaction.client, interaction.guildId, "transactions", embed);
+  }
 }
