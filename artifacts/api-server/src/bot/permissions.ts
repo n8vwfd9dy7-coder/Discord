@@ -1,6 +1,13 @@
 import { ChatInputCommandInteraction, GuildMember } from "discord.js";
 
-const MOD_ROLES = ["Founder", "Senior"];
+const MOD_ROLES = [
+  "Founder",
+  "Co Owner",
+  "Commissioner",
+  "Community Admin",
+  "Head Mod",
+  "Senior Mod",
+];
 
 export function isMod(interaction: ChatInputCommandInteraction): boolean {
   const member = interaction.member as GuildMember | null;

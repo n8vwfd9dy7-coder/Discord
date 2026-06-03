@@ -39,7 +39,7 @@ A Discord league management bot for SCW Preseason — handles crews, rosters, ma
 - `/help` `/crews` `/roster` `/demand` — available to everyone
 - `/promote` — Crew Owner only
 - `/sign-player` `/release-player` `/match-results` — Crew Owner or Captain
-- `/league` `/addteam` `/disband-crew` `/set-crew-size` `/add-role` `/strike` `/unstrike` `/suspend` `/bail` — Founder / Senior roles
+- `/league` `/addteam` `/disband-crew` `/set-crew-size` `/add-role` `/strike` `/unstrike` `/suspend` `/bail` — Founder / Co Owner / Commissioner / Community Admin / Head Mod / Senior Mod
 - `/setup` — Server Owner only (explains setup steps)
 
 ## User preferences
