@@ -1,0 +1,50 @@
+import { SlashCommandBuilder, ChatInputCommandInteraction, EmbedBuilder } from "discord.js";
+import { db, crewsTable } from "@workspace/db";
+import { ilike, sql } from "drizzle-orm";
+import { isMod } from "../permissions";
+
+export const data = new SlashCommandBuilder()
+  .setName("strike")
+  .setDescription("Issue a strike to a crew (Mod+ only)")
+  .addStringOption((opt) => opt.setName("crew").setDescription("Crew name").setRequired(true))
+  .addStringOption((opt) => opt.setName("reason").setDescription("Reason for the strike").setRequired(true));
+
+export async function execute(interaction: ChatInputCommandInteraction) {
+  if (!isMod(interaction)) {
+    await interaction.reply({ content: "You need the Founder, Senior Mod, or Mod role.", ephemeral: true });
+    return;
+  }
+
+  await interaction.deferReply();
+
+  const crewName = interaction.options.getString("crew", true);
+  const reason = interaction.options.getString("reason", true);
+
+  const [crew] = await db.select().from(crewsTable).where(ilike(crewsTable.name, crewName)).limit(1);
+
+  if (!crew) {
+    await interaction.editReply(`No crew found named **${crewName}**.`);
+    return;
+  }
+
+  const [updated] = await db
+    .update(crewsTable)
+    .set({ strikes: sql`${crewsTable.strikes} + 1` })
+    .where(ilike(crewsTable.name, crewName))
+    .returning();
+
+  const newStrikes = updated?.strikes ?? crew.strikes + 1;
+
+  const embed = new EmbedBuilder()
+    .setTitle("⚠️ Strike Issued")
+    .setColor(0xed4245)
+    .addFields(
+      { name: "Crew", value: crew.name, inline: true },
+      { name: "Total Strikes", value: `${newStrikes}`, inline: true },
+      { name: "Reason", value: reason },
+    )
+    .setFooter({ text: `Issued by ${interaction.user.tag}` })
+    .setTimestamp();
+
+  await interaction.editReply({ embeds: [embed] });
+}

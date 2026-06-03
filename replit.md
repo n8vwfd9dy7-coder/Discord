@@ -1,36 +1,46 @@
-# [Project name]
+# SCW Preseason Bot
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A Discord league management bot for SCW Preseason — handles crews, rosters, match results, strikes, and suspensions.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
+- `pnpm --filter @workspace/api-server run dev` — run the API server + Discord bot (port 5000)
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
+- Required env secrets: `DATABASE_URL`, `DISCORD_BOT_TOKEN`, `DISCORD_CLIENT_ID`
 
 ## Stack
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9
+- Discord: discord.js v14
 - API: Express 5
 - DB: PostgreSQL + Drizzle ORM
 - Validation: Zod (`zod/v4`), `drizzle-zod`
-- API codegen: Orval (from OpenAPI spec)
 - Build: esbuild (CJS bundle)
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- Bot commands: `artifacts/api-server/src/bot/commands/`
+- Bot entry: `artifacts/api-server/src/bot/index.ts`
+- Permission helper: `artifacts/api-server/src/bot/permissions.ts`
+- DB schema: `lib/db/src/schema/` — crews, crewMembers, matches, suspensions, transferDemands
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- Bot runs alongside Express in the same process — `startBot()` called from `src/index.ts`
+- Slash commands are registered globally on every bot startup (Discord caches them, safe to re-register)
+- Mod check uses Discord role names: `Founder`, `Senior Mod`, `Mod` — must exist in the server
+- Crew ownership tracked in DB (not Discord roles) — owner_discord_id on crews table
+- `GuildMembers` privileged intent required for `/add-role` to work (enable in Dev Portal)
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- `/help` `/crews` `/roster` `/demand` — available to everyone
+- `/promote` — Crew Owner only
+- `/sign-player` `/release-player` `/match-results` — Crew Owner or Captain
+- `/league` `/addteam` `/disband-crew` `/set-crew-size` `/add-role` `/strike` `/unstrike` `/suspend` `/bail` — Founder / Senior Mod / Mod roles
+- `/setup` — Server Owner only (explains setup steps)
 
 ## User preferences
 
@@ -38,7 +48,10 @@ _Populate as you build — explicit user instructions worth remembering across s
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- Discord global slash command registration can take up to 1 hour to propagate to all servers
+- For instant propagation during testing, switch to guild-specific registration (pass guild ID to Routes.applicationGuildCommands)
+- `GuildMembers` intent must be enabled in the Discord Developer Portal (Privileged Gateway Intents)
+- The bot token and client ID must be set as secrets, not env vars
 
 ## Pointers
 

@@ -1,0 +1,64 @@
+import { SlashCommandBuilder, ChatInputCommandInteraction } from "discord.js";
+import { db, crewsTable, crewMembersTable } from "@workspace/db";
+import { eq, and, ilike } from "drizzle-orm";
+
+export const data = new SlashCommandBuilder()
+  .setName("release-player")
+  .setDescription("Release a player from your crew (Crew Owner / Captain only)")
+  .addStringOption((opt) =>
+    opt.setName("player").setDescription("Player's name / gamertag").setRequired(true),
+  );
+
+export async function execute(interaction: ChatInputCommandInteraction) {
+  await interaction.deferReply({ ephemeral: true });
+
+  const playerName = interaction.options.getString("player", true);
+
+  const [ownedCrew] = await db
+    .select()
+    .from(crewsTable)
+    .where(eq(crewsTable.ownerDiscordId, interaction.user.id))
+    .limit(1);
+
+  const captainCrewResult = await db
+    .select({ crew: crewsTable })
+    .from(crewMembersTable)
+    .innerJoin(crewsTable, eq(crewMembersTable.crewId, crewsTable.id))
+    .where(
+      and(
+        eq(crewMembersTable.discordId, interaction.user.id),
+        eq(crewMembersTable.role, "captain"),
+      ),
+    )
+    .limit(1);
+
+  const activeCrew = ownedCrew ?? captainCrewResult[0]?.crew;
+
+  if (!activeCrew) {
+    await interaction.editReply("You must be a crew owner or captain to release players.");
+    return;
+  }
+
+  const allMembers = await db
+    .select()
+    .from(crewMembersTable)
+    .where(eq(crewMembersTable.crewId, activeCrew.id));
+
+  const member = allMembers.find(
+    (m) => m.displayName.toLowerCase() === playerName.toLowerCase(),
+  );
+
+  if (!member) {
+    await interaction.editReply(`No player named **${playerName}** found on **${activeCrew.name}**.`);
+    return;
+  }
+
+  if (member.role === "owner") {
+    await interaction.editReply("You cannot release the crew owner.");
+    return;
+  }
+
+  await db.delete(crewMembersTable).where(eq(crewMembersTable.id, member.id));
+
+  await interaction.editReply(`✅ **${member.displayName}** has been released from **${activeCrew.name}**.`);
+}
