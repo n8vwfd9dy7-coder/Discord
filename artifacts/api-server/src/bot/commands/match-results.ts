@@ -1,23 +1,15 @@
-import { SlashCommandBuilder, ChatInputCommandInteraction, EmbedBuilder } from "discord.js";
-import { db, crewsTable, matchesTable } from "@workspace/db";
-import { eq, and, ilike } from "drizzle-orm";
-import { crewMembersTable } from "@workspace/db";
+import { SlashCommandBuilder, ChatInputCommandInteraction } from "discord.js";
+import { db, crewsTable, matchesTable, crewMembersTable } from "@workspace/db";
+import { eq, and } from "drizzle-orm";
+import { scwEmbed } from "../embed";
 
 export const data = new SlashCommandBuilder()
   .setName("match-results")
   .setDescription("Post a match result (Crew Owner / Captain only)")
-  .addStringOption((opt) =>
-    opt.setName("team1").setDescription("First team name").setRequired(true),
-  )
-  .addIntegerOption((opt) =>
-    opt.setName("score1").setDescription("First team's score").setRequired(true).setMinValue(0),
-  )
-  .addStringOption((opt) =>
-    opt.setName("team2").setDescription("Second team name").setRequired(true),
-  )
-  .addIntegerOption((opt) =>
-    opt.setName("score2").setDescription("Second team's score").setRequired(true).setMinValue(0),
-  );
+  .addStringOption((opt) => opt.setName("team1").setDescription("First team name").setRequired(true))
+  .addIntegerOption((opt) => opt.setName("score1").setDescription("First team's score").setRequired(true).setMinValue(0))
+  .addStringOption((opt) => opt.setName("team2").setDescription("Second team name").setRequired(true))
+  .addIntegerOption((opt) => opt.setName("score2").setDescription("Second team's score").setRequired(true).setMinValue(0));
 
 export async function execute(interaction: ChatInputCommandInteraction) {
   await interaction.deferReply();
@@ -27,7 +19,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
   const team2 = interaction.options.getString("team2", true);
   const score2 = interaction.options.getInteger("score2", true);
 
-  const ownedCrew = await db
+  const [ownedCrew] = await db
     .select()
     .from(crewsTable)
     .where(eq(crewsTable.ownerDiscordId, interaction.user.id))
@@ -37,15 +29,10 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     .select({ crew: crewsTable })
     .from(crewMembersTable)
     .innerJoin(crewsTable, eq(crewMembersTable.crewId, crewsTable.id))
-    .where(
-      and(
-        eq(crewMembersTable.discordId, interaction.user.id),
-        eq(crewMembersTable.role, "captain"),
-      ),
-    )
+    .where(and(eq(crewMembersTable.discordId, interaction.user.id), eq(crewMembersTable.role, "captain")))
     .limit(1);
 
-  const activeCrew = ownedCrew[0] ?? captainCrewResult[0]?.crew;
+  const activeCrew = ownedCrew ?? captainCrewResult[0]?.crew;
 
   if (!activeCrew) {
     await interaction.editReply("You must be a crew owner or captain to post match results.");
@@ -53,8 +40,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
   }
 
   const crewNames = [team1.toLowerCase(), team2.toLowerCase()];
-  const activeName = activeCrew.name.toLowerCase();
-  if (!crewNames.includes(activeName)) {
+  if (!crewNames.includes(activeCrew.name.toLowerCase())) {
     await interaction.editReply(`You can only post results for your own crew (**${activeCrew.name}**).`);
     return;
   }
@@ -67,19 +53,11 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     submittedByDiscordId: interaction.user.id,
   });
 
-  const winner = score1 > score2 ? team1 : score2 > score1 ? team2 : null;
-  const result = winner ? `🏆 **${winner}** wins!` : "🤝 It's a draw!";
-
-  const embed = new EmbedBuilder()
-    .setTitle("⚽ Match Result")
+  const embed = scwEmbed()
+    .setTitle("Match Result")
     .setColor(score1 === score2 ? 0xfaa61a : 0x57f287)
-    .setDescription(result)
-    .addFields(
-      { name: team1, value: `**${score1}**`, inline: true },
-      { name: "vs", value: "—", inline: true },
-      { name: team2, value: `**${score2}**`, inline: true },
-    )
-    .setFooter({ text: `Submitted by ${interaction.user.tag}` })
+    .setDescription(`**${team1}** ${score1} - ${score2} **${team2}**`)
+    .addFields({ name: "Reported By", value: `<@${interaction.user.id}>` })
     .setTimestamp();
 
   await interaction.editReply({ embeds: [embed] });

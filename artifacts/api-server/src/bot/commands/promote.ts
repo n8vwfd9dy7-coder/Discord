@@ -1,6 +1,7 @@
 import { SlashCommandBuilder, ChatInputCommandInteraction } from "discord.js";
 import { db, crewsTable, crewMembersTable } from "@workspace/db";
 import { eq, ilike, and } from "drizzle-orm";
+import { scwEmbed } from "../embed";
 
 export const data = new SlashCommandBuilder()
   .setName("promote")
@@ -13,16 +14,12 @@ export const data = new SlashCommandBuilder()
   );
 
 export async function execute(interaction: ChatInputCommandInteraction) {
-  await interaction.deferReply({ ephemeral: true });
+  await interaction.deferReply();
 
   const target = interaction.options.getUser("user", true);
   const crewName = interaction.options.getString("crew", true);
 
-  const [crew] = await db
-    .select()
-    .from(crewsTable)
-    .where(ilike(crewsTable.name, crewName))
-    .limit(1);
+  const [crew] = await db.select().from(crewsTable).where(ilike(crewsTable.name, crewName)).limit(1);
 
   if (!crew) {
     await interaction.editReply(`No crew found named **${crewName}**.`);
@@ -52,5 +49,12 @@ export async function execute(interaction: ChatInputCommandInteraction) {
 
   await db.update(crewsTable).set({ captainDiscordId: target.id }).where(eq(crewsTable.id, crew.id));
 
-  await interaction.editReply(`✅ <@${target.id}> has been promoted to captain of **${crew.name}**.`);
+  const embed = scwEmbed()
+    .setTitle("Player Promoted")
+    .setColor(0x5865f2)
+    .setDescription(`<@${target.id}> has been given **Captain** in **${crew.name}**`)
+    .addFields({ name: "Promoted By", value: `<@${interaction.user.id}>` })
+    .setTimestamp();
+
+  await interaction.editReply({ embeds: [embed] });
 }

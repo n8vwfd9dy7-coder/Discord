@@ -1,6 +1,7 @@
 import { SlashCommandBuilder, ChatInputCommandInteraction, EmbedBuilder } from "discord.js";
 import { db, crewsTable, crewMembersTable } from "@workspace/db";
 import { eq, ilike } from "drizzle-orm";
+import { scwEmbed } from "../embed";
 
 export const data = new SlashCommandBuilder()
   .setName("roster")
@@ -30,26 +31,28 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     .where(eq(crewMembersTable.crewId, crew.id));
 
   const roleOrder = { owner: 0, captain: 1, player: 2 };
-  members.sort((a, b) => (roleOrder[a.role as keyof typeof roleOrder] ?? 2) - (roleOrder[b.role as keyof typeof roleOrder] ?? 2));
+  members.sort(
+    (a, b) =>
+      (roleOrder[a.role as keyof typeof roleOrder] ?? 2) -
+      (roleOrder[b.role as keyof typeof roleOrder] ?? 2),
+  );
 
   const memberList =
     members.length > 0
-      ? members.map((m) => {
-          const badge = m.role === "owner" ? "👑" : m.role === "captain" ? "⭐" : "•";
-          return `${badge} ${m.displayName} (<@${m.discordId}>)`;
-        }).join("\n")
+      ? members
+          .map((m) => {
+            if (m.role === "owner") return `<@${m.discordId}> 👑 — Crew Owner`;
+            if (m.role === "captain") return `<@${m.discordId}> — Captain`;
+            return `<@${m.discordId}>`;
+          })
+          .join("\n")
       : "_No players yet_";
 
-  const strikes = crew.strikes > 0 ? `⚠️ ${crew.strikes} strike${crew.strikes > 1 ? "s" : ""}` : "✅ No strikes";
-
-  const embed = new EmbedBuilder()
-    .setTitle(`${crew.name} — Roster`)
-    .setColor(0x5865f2)
+  const embed = scwEmbed()
+    .setTitle(`${crew.name} Roster`)
+    .setColor(0xfaa61a)
     .setDescription(memberList)
-    .addFields(
-      { name: "Roster Size", value: `${members.length} / ${crew.maxSize}`, inline: true },
-      { name: "Strikes", value: strikes, inline: true },
-    )
+    .setFooter({ text: `${members.length}/${crew.maxSize} players • 👑 = Team Owner` })
     .setTimestamp();
 
   await interaction.editReply({ embeds: [embed] });

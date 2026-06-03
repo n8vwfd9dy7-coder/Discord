@@ -2,12 +2,16 @@ import { SlashCommandBuilder, ChatInputCommandInteraction } from "discord.js";
 import { db, suspensionsTable } from "@workspace/db";
 import { and, eq } from "drizzle-orm";
 import { isMod } from "../permissions";
+import { scwEmbed } from "../embed";
 
 export const data = new SlashCommandBuilder()
   .setName("bail")
   .setDescription("Lift a player's suspension (Mod+ only)")
   .addStringOption((opt) => opt.setName("player").setDescription("Player name / gamertag").setRequired(true))
-  .addUserOption((opt) => opt.setName("user").setDescription("Player's Discord account").setRequired(true));
+  .addUserOption((opt) => opt.setName("user").setDescription("Player's Discord account").setRequired(true))
+  .addNumberOption((opt) =>
+    opt.setName("bail").setDescription("Bail amount paid in dollars (e.g. 15)").setRequired(false).setMinValue(0),
+  );
 
 export async function execute(interaction: ChatInputCommandInteraction) {
   if (!isMod(interaction)) {
@@ -15,10 +19,11 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     return;
   }
 
-  await interaction.deferReply({ ephemeral: true });
+  await interaction.deferReply();
 
   const playerName = interaction.options.getString("player", true);
   const target = interaction.options.getUser("user", true);
+  const bail = interaction.options.getNumber("bail") ?? null;
 
   const [suspension] = await db
     .select()
@@ -36,7 +41,15 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     .set({ isActive: false, liftedAt: new Date() })
     .where(eq(suspensionsTable.id, suspension.id));
 
-  await interaction.editReply(
-    `✅ Suspension lifted for **${playerName}** (<@${target.id}>).`,
-  );
+  const embed = scwEmbed()
+    .setTitle("✅ Suspension Removed (Bail Paid)")
+    .setColor(0x57f287)
+    .setDescription(`<@${target.id}>'s suspension has been removed early via bail.`)
+    .addFields(
+      { name: "Bail Paid", value: bail !== null ? `$${bail}` : "N/A" },
+      { name: "Removed By", value: `<@${interaction.user.id}>` },
+    )
+    .setTimestamp();
+
+  await interaction.editReply({ embeds: [embed] });
 }

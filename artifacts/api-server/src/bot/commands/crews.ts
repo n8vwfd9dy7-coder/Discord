@@ -1,10 +1,11 @@
-import { SlashCommandBuilder, ChatInputCommandInteraction, EmbedBuilder } from "discord.js";
+import { SlashCommandBuilder, ChatInputCommandInteraction } from "discord.js";
 import { db, crewsTable, crewMembersTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
+import { scwEmbed } from "../embed";
 
 export const data = new SlashCommandBuilder()
   .setName("crews")
-  .setDescription("Show all crews and their rosters");
+  .setDescription("Show all crews and their owners");
 
 export async function execute(interaction: ChatInputCommandInteraction) {
   await interaction.deferReply();
@@ -16,29 +17,17 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     return;
   }
 
-  const embed = new EmbedBuilder()
-    .setTitle("🏆 SCW Preseason — All Crews")
-    .setColor(0x5865f2)
-    .setTimestamp();
-
+  const lines: string[] = [];
   for (const crew of crews) {
-    const members = await db
-      .select()
-      .from(crewMembersTable)
-      .where(eq(crewMembersTable.crewId, crew.id));
-
-    const memberList =
-      members.length > 0
-        ? members.map((m) => `• ${m.displayName}${m.role === "captain" ? " (C)" : m.role === "owner" ? " (O)" : ""}`).join("\n")
-        : "_Empty_";
-
-    const strikes = crew.strikes > 0 ? ` ⚠️ ${crew.strikes} strike${crew.strikes > 1 ? "s" : ""}` : "";
-    embed.addFields({
-      name: `${crew.name}${strikes} — ${members.length}/${crew.maxSize}`,
-      value: memberList,
-      inline: true,
-    });
+    const strikes = crew.strikes > 0 ? ` ⚠️` : "";
+    lines.push(`**${crew.name}**${strikes} — <@${crew.ownerDiscordId}>`);
   }
+
+  const embed = scwEmbed()
+    .setTitle(`SCW Crew List (${crews.length})`)
+    .setColor(0x5865f2)
+    .setDescription(lines.join("\n"))
+    .setTimestamp();
 
   await interaction.editReply({ embeds: [embed] });
 }

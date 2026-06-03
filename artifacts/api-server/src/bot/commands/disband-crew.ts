@@ -1,7 +1,8 @@
 import { SlashCommandBuilder, ChatInputCommandInteraction } from "discord.js";
-import { db, crewsTable } from "@workspace/db";
-import { ilike } from "drizzle-orm";
+import { db, crewsTable, crewMembersTable } from "@workspace/db";
+import { eq, ilike } from "drizzle-orm";
 import { isMod } from "../permissions";
+import { scwEmbed } from "../embed";
 
 export const data = new SlashCommandBuilder()
   .setName("disband-crew")
@@ -14,7 +15,8 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     return;
   }
 
-  await interaction.deferReply({ ephemeral: true });
+  await interaction.deferReply();
+
   const name = interaction.options.getString("name", true);
 
   const [crew] = await db.select().from(crewsTable).where(ilike(crewsTable.name, name)).limit(1);
@@ -24,7 +26,21 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     return;
   }
 
-  await db.delete(crewsTable).where(ilike(crewsTable.name, name));
+  const members = await db.select().from(crewMembersTable).where(eq(crewMembersTable.crewId, crew.id));
+  const playerCount = members.length;
 
-  await interaction.editReply(`✅ Crew **${crew.name}** has been permanently disbanded.`);
+  await db.delete(crewsTable).where(eq(crewsTable.id, crew.id));
+
+  const embed = scwEmbed()
+    .setTitle("Team Disbanded")
+    .setColor(0xed4245)
+    .setDescription(`**${crew.name}** has been disbanded.`)
+    .addFields(
+      { name: "Disbanded By", value: `<@${interaction.user.id}>` },
+      { name: "Players Released", value: `${playerCount}` },
+      { name: "Role", value: "Deleted" },
+    )
+    .setTimestamp();
+
+  await interaction.editReply({ embeds: [embed] });
 }

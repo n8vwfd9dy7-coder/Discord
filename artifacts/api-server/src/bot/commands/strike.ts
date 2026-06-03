@@ -1,7 +1,10 @@
-import { SlashCommandBuilder, ChatInputCommandInteraction, EmbedBuilder } from "discord.js";
+import { SlashCommandBuilder, ChatInputCommandInteraction } from "discord.js";
 import { db, crewsTable } from "@workspace/db";
 import { ilike, sql } from "drizzle-orm";
 import { isMod } from "../permissions";
+import { scwEmbed } from "../embed";
+
+const MAX_STRIKES = 3;
 
 export const data = new SlashCommandBuilder()
   .setName("strike")
@@ -35,15 +38,15 @@ export async function execute(interaction: ChatInputCommandInteraction) {
 
   const newStrikes = updated?.strikes ?? crew.strikes + 1;
 
-  const embed = new EmbedBuilder()
-    .setTitle("⚠️ Strike Issued")
-    .setColor(0xed4245)
+  const embed = scwEmbed()
+    .setTitle("⚠️ Team Strike")
+    .setColor(0xfaa61a)
     .addFields(
-      { name: "Crew", value: crew.name, inline: true },
-      { name: "Total Strikes", value: `${newStrikes}`, inline: true },
+      { name: "Team", value: `**${crew.name}**` },
+      { name: "Strikes", value: `${newStrikes}/${MAX_STRIKES}` },
       { name: "Reason", value: reason },
+      { name: "Issued By", value: `<@${interaction.user.id}>` },
     )
-    .setFooter({ text: `Issued by ${interaction.user.tag}` })
     .setTimestamp();
 
   await interaction.editReply({ embeds: [embed] });

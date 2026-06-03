@@ -2,6 +2,9 @@ import { SlashCommandBuilder, ChatInputCommandInteraction } from "discord.js";
 import { db, crewsTable } from "@workspace/db";
 import { ilike, sql } from "drizzle-orm";
 import { isMod } from "../permissions";
+import { scwEmbed } from "../embed";
+
+const MAX_STRIKES = 3;
 
 export const data = new SlashCommandBuilder()
   .setName("unstrike")
@@ -14,7 +17,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     return;
   }
 
-  await interaction.deferReply({ ephemeral: true });
+  await interaction.deferReply();
   const crewName = interaction.options.getString("crew", true);
 
   const [crew] = await db.select().from(crewsTable).where(ilike(crewsTable.name, crewName)).limit(1);
@@ -35,7 +38,17 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     .where(ilike(crewsTable.name, crewName))
     .returning();
 
-  await interaction.editReply(
-    `✅ Removed a strike from **${crew.name}**. Strikes remaining: **${updated?.strikes ?? crew.strikes - 1}**`,
-  );
+  const newStrikes = updated?.strikes ?? crew.strikes - 1;
+
+  const embed = scwEmbed()
+    .setTitle("✅ Strike Removed")
+    .setColor(0x57f287)
+    .addFields(
+      { name: "Team", value: `**${crew.name}**` },
+      { name: "Strikes", value: `${newStrikes}/${MAX_STRIKES}` },
+      { name: "Removed By", value: `<@${interaction.user.id}>` },
+    )
+    .setTimestamp();
+
+  await interaction.editReply({ embeds: [embed] });
 }

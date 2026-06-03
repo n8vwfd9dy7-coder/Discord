@@ -1,6 +1,7 @@
-import { SlashCommandBuilder, ChatInputCommandInteraction, EmbedBuilder } from "discord.js";
+import { SlashCommandBuilder, ChatInputCommandInteraction } from "discord.js";
 import { db, crewsTable, transferDemandsTable } from "@workspace/db";
 import { ilike } from "drizzle-orm";
+import { scwEmbed } from "../embed";
 
 export const data = new SlashCommandBuilder()
   .setName("demand")
@@ -13,7 +14,7 @@ export const data = new SlashCommandBuilder()
   );
 
 export async function execute(interaction: ChatInputCommandInteraction) {
-  await interaction.deferReply({ ephemeral: true });
+  await interaction.deferReply();
 
   const playerName = interaction.options.getString("player", true);
   const crewName = interaction.options.getString("crew", true);
@@ -35,14 +36,10 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     targetCrewId: crew.id,
   });
 
-  const embed = new EmbedBuilder()
-    .setTitle("📋 Transfer Demand Submitted")
-    .setColor(0x5865f2)
-    .addFields(
-      { name: "Player", value: playerName, inline: true },
-      { name: "Target Crew", value: crew.name, inline: true },
-    )
-    .setDescription(`Your transfer demand has been submitted. The crew owner or captain will review it.`)
+  const embed = scwEmbed()
+    .setTitle("Player Demand")
+    .setColor(0xfaa61a)
+    .setDescription(`<@${interaction.user.id}> has demanded their release from **${crew.name}**`)
     .setTimestamp();
 
   await interaction.editReply({ embeds: [embed] });

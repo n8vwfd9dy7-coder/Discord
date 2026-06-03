@@ -1,6 +1,7 @@
 import { SlashCommandBuilder, ChatInputCommandInteraction } from "discord.js";
 import { db, crewsTable, crewMembersTable } from "@workspace/db";
-import { eq, and, ilike } from "drizzle-orm";
+import { eq, and } from "drizzle-orm";
+import { scwEmbed } from "../embed";
 
 export const data = new SlashCommandBuilder()
   .setName("release-player")
@@ -10,7 +11,7 @@ export const data = new SlashCommandBuilder()
   );
 
 export async function execute(interaction: ChatInputCommandInteraction) {
-  await interaction.deferReply({ ephemeral: true });
+  await interaction.deferReply();
 
   const playerName = interaction.options.getString("player", true);
 
@@ -24,12 +25,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     .select({ crew: crewsTable })
     .from(crewMembersTable)
     .innerJoin(crewsTable, eq(crewMembersTable.crewId, crewsTable.id))
-    .where(
-      and(
-        eq(crewMembersTable.discordId, interaction.user.id),
-        eq(crewMembersTable.role, "captain"),
-      ),
-    )
+    .where(and(eq(crewMembersTable.discordId, interaction.user.id), eq(crewMembersTable.role, "captain")))
     .limit(1);
 
   const activeCrew = ownedCrew ?? captainCrewResult[0]?.crew;
@@ -60,5 +56,17 @@ export async function execute(interaction: ChatInputCommandInteraction) {
 
   await db.delete(crewMembersTable).where(eq(crewMembersTable.id, member.id));
 
-  await interaction.editReply(`✅ **${member.displayName}** has been released from **${activeCrew.name}**.`);
+  const newCount = allMembers.length - 1;
+
+  const embed = scwEmbed()
+    .setTitle("Player Released")
+    .setColor(0xed4245)
+    .setDescription(`<@${member.discordId}> has been released from **${activeCrew.name}**`)
+    .addFields(
+      { name: "Released By", value: `<@${interaction.user.id}>` },
+      { name: "Roster", value: `${newCount}/${activeCrew.maxSize}` },
+    )
+    .setTimestamp();
+
+  await interaction.editReply({ embeds: [embed] });
 }
