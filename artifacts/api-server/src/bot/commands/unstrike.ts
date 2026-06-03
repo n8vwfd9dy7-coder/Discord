@@ -3,6 +3,7 @@ import { db, crewsTable } from "@workspace/db";
 import { ilike, sql } from "drizzle-orm";
 import { isMod } from "../permissions";
 import { scwEmbed } from "../embed";
+import { postToLogChannel } from "../logChannel";
 
 const MAX_STRIKES = 3;
 
@@ -51,4 +52,8 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     .setTimestamp();
 
   await interaction.editReply({ embeds: [embed] });
+
+  if (interaction.guildId) {
+    await postToLogChannel(interaction.client, interaction.guildId, "moderation", embed);
+  }
 }

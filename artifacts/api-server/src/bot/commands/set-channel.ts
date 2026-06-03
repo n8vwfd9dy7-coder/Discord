@@ -15,6 +15,7 @@ export const data = new SlashCommandBuilder()
       .addChoices(
         { name: "Scores (match results)", value: "scores" },
         { name: "Transactions (signs, releases, disbands, demands, promotes)", value: "transactions" },
+        { name: "Moderation (strikes, suspensions, bails)", value: "moderation" },
       ),
   )
   .addChannelOption((opt) =>
@@ -39,7 +40,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
 
   await interaction.deferReply({ ephemeral: true });
 
-  const type = interaction.options.getString("type", true) as "scores" | "transactions";
+  const type = interaction.options.getString("type", true) as "scores" | "transactions" | "moderation";
   const channel = interaction.options.getChannel("channel", true);
 
   await db
@@ -52,7 +53,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     channelId: channel.id,
   });
 
-  const typeLabel = type === "scores" ? "Scores" : "Transactions";
+  const typeLabel = type === "scores" ? "Scores" : type === "transactions" ? "Transactions" : "Moderation";
 
   const embed = scwEmbed()
     .setTitle("✅ Channel Configured")

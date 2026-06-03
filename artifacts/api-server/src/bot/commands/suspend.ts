@@ -2,6 +2,7 @@ import { SlashCommandBuilder, ChatInputCommandInteraction } from "discord.js";
 import { db, suspensionsTable } from "@workspace/db";
 import { isMod } from "../permissions";
 import { scwEmbed } from "../embed";
+import { postToLogChannel } from "../logChannel";
 
 export const data = new SlashCommandBuilder()
   .setName("suspend")
@@ -55,4 +56,8 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     .setTimestamp();
 
   await interaction.editReply({ embeds: [embed] });
+
+  if (interaction.guildId) {
+    await postToLogChannel(interaction.client, interaction.guildId, "moderation", embed);
+  }
 }

@@ -2,7 +2,7 @@ import { Client, TextChannel, EmbedBuilder } from "discord.js";
 import { db, channelConfigTable } from "@workspace/db";
 import { and, eq } from "drizzle-orm";
 
-export type ChannelType = "scores" | "transactions";
+export type ChannelType = "scores" | "transactions" | "moderation";
 
 export async function postToLogChannel(
   client: Client,
