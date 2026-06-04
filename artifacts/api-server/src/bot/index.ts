@@ -33,6 +33,7 @@ import * as kick from "./commands/kick";
 import * as ban from "./commands/ban";
 import * as roleall from "./commands/roleall";
 import * as transactions from "./commands/transactions";
+import * as sign from "./commands/sign";
 import * as setup from "./commands/setup";
 
 type Command = {
@@ -65,6 +66,7 @@ const ALL_COMMANDS: Command[] = [
   ban,
   roleall,
   transactions,
+  sign,
   setup,
 ];
 

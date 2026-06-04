@@ -28,9 +28,10 @@ export async function execute(interaction: ChatInputCommandInteraction) {
       {
         name: "🏅 Owner / Captain",
         value: [
+          "`/sign` — Sign a player to your team",
+          "`/release` — Release a player from your team",
           "`/promote` — Give a player a Captain role",
           "`/demote` — Remove a Captain role",
-          "`/release` — Release a player from your team",
           "`/score` — Report a match result",
         ].join("\n"),
       },
