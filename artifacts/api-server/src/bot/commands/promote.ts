@@ -6,7 +6,7 @@ import { postToLogChannel } from "../logChannel";
 
 export const data = new SlashCommandBuilder()
   .setName("promote")
-  .setDescription("Promote a user to captain of your crew (Crew Owner only)")
+  .setDescription("Give a player on your team a Captain role (Owner only)")
   .addUserOption((opt) =>
     opt.setName("user").setDescription("User to promote").setRequired(true),
   )

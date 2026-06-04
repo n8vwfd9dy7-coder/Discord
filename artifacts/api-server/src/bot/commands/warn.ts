@@ -40,8 +40,8 @@ export async function execute(interaction: ChatInputCommandInteraction) {
   const embed = scwEmbed()
     .setTitle("⚠️ Member Warned")
     .setColor(0xfaa61a)
+    .setDescription(`<@${target.id}> has received a warning.`)
     .addFields(
-      { name: "Member", value: `<@${target.id}>` },
       { name: "Reason", value: reason },
       { name: "Warned By", value: `<@${interaction.user.id}>` },
     )

@@ -35,8 +35,8 @@ export async function execute(interaction: ChatInputCommandInteraction) {
   const embed = scwEmbed()
     .setTitle("✅ Strikes Cleared")
     .setColor(0x57f287)
+    .setDescription(`All strikes for **${crew.name}** have been cleared.`)
     .addFields(
-      { name: "Team", value: `**${crew.name}**` },
       { name: "Strikes Cleared", value: `${prevStrikes} → 0` },
       { name: "Reason", value: reason },
       { name: "Cleared By", value: `<@${interaction.user.id}>` },

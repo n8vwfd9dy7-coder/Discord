@@ -74,9 +74,8 @@ export async function execute(interaction: ChatInputCommandInteraction) {
   const embed = scwEmbed()
     .setTitle("Player Signed")
     .setColor(0x57f287)
-    .setDescription(`<@${target.id}> has been signed to **${activeCrew.name}**`)
+    .setDescription(`**${playerName}** (<@${target.id}>) has been signed to **${activeCrew.name}**`)
     .addFields(
-      { name: "Gamertag", value: playerName },
       { name: "Signed By", value: `<@${interaction.user.id}>` },
       { name: "Roster", value: `${newCount}/${activeCrew.maxSize}` },
     )

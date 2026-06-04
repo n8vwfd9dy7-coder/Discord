@@ -34,8 +34,8 @@ export async function execute(interaction: ChatInputCommandInteraction) {
   const embed = scwEmbed()
     .setTitle("✅ Warnings Cleared")
     .setColor(0x57f287)
+    .setDescription(`All warnings for <@${target.id}> have been cleared.`)
     .addFields(
-      { name: "Member", value: `<@${target.id}>` },
       { name: "Warnings Removed", value: `${deleted.length}` },
       { name: "Cleared By", value: `<@${interaction.user.id}>` },
     )

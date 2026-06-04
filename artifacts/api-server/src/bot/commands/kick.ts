@@ -36,8 +36,8 @@ export async function execute(interaction: ChatInputCommandInteraction) {
   const embed = scwEmbed()
     .setTitle("👢 Member Kicked")
     .setColor(0xfaa61a)
+    .setDescription(`**${target.username}** (<@${target.id}>) has been kicked from the server.`)
     .addFields(
-      { name: "Member", value: `<@${target.id}> (${target.username})` },
       { name: "Reason", value: reason },
       { name: "Kicked By", value: `<@${interaction.user.id}>` },
     )

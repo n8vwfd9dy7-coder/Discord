@@ -40,20 +40,20 @@ export async function execute(interaction: ChatInputCommandInteraction) {
   const totalStrikes = Number(result?.total ?? 1);
   const atLimit = totalStrikes >= MAX_MOD_STRIKES;
 
+  const description = atLimit
+    ? `<@${target.id}> has reached **${MAX_MOD_STRIKES} strikes** and requires immediate review.`
+    : `<@${target.id}> has been issued a mod strike.`;
+
   const embed = scwEmbed()
     .setTitle(atLimit ? "🚨 Mod Strike — Action Required" : "⚠️ Mod Strike")
     .setColor(atLimit ? 0xed4245 : 0xfaa61a)
+    .setDescription(description)
     .addFields(
-      { name: "Mod", value: `<@${target.id}>` },
       { name: "Strikes", value: `${totalStrikes}/${MAX_MOD_STRIKES}` },
       { name: "Reason", value: reason },
       { name: "Issued By", value: `<@${interaction.user.id}>` },
     )
     .setTimestamp();
-
-  if (atLimit) {
-    embed.setDescription(`⚠️ <@${target.id}> has reached **${MAX_MOD_STRIKES} strikes** and requires review.`);
-  }
 
   await interaction.editReply({ embeds: [embed] });
   if (interaction.guildId) {

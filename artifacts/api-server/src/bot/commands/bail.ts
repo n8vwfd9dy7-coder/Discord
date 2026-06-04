@@ -7,7 +7,7 @@ import { postToLogChannel } from "../logChannel";
 
 export const data = new SlashCommandBuilder()
   .setName("bail")
-  .setDescription("Lift a player's suspension (Mod+ only)")
+  .setDescription("Remove a player's suspension early (Mod+ only)")
   .addStringOption((opt) => opt.setName("player").setDescription("Player name / gamertag").setRequired(true))
   .addUserOption((opt) => opt.setName("user").setDescription("Player's Discord account").setRequired(true))
   .addNumberOption((opt) =>
@@ -16,7 +16,7 @@ export const data = new SlashCommandBuilder()
 
 export async function execute(interaction: ChatInputCommandInteraction) {
   if (!isMod(interaction)) {
-    await interaction.reply({ content: "You need the Founder, Senior Mod, or Mod role.", ephemeral: true });
+    await interaction.reply({ content: "You don't have permission to use this command.", ephemeral: true });
     return;
   }
 
@@ -45,7 +45,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
   const embed = scwEmbed()
     .setTitle("✅ Suspension Removed (Bail Paid)")
     .setColor(0x57f287)
-    .setDescription(`<@${target.id}>'s suspension has been removed early via bail.`)
+    .setDescription(`**${playerName}** (<@${target.id}>)'s suspension has been removed early via bail.`)
     .addFields(
       { name: "Bail Paid", value: bail !== null ? `$${bail}` : "N/A" },
       { name: "Removed By", value: `<@${interaction.user.id}>` },

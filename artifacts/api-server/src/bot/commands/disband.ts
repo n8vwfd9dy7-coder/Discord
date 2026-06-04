@@ -40,6 +40,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     .addFields(
       { name: "Disbanded By", value: `<@${interaction.user.id}>` },
       { name: "Players Released", value: `${playerCount}` },
+      { name: "Role", value: "Deleted" },
     )
     .setTimestamp();
 

@@ -45,8 +45,8 @@ export async function execute(interaction: ChatInputCommandInteraction) {
   const embed = scwEmbed()
     .setTitle("🔇 Member Muted")
     .setColor(0xfaa61a)
+    .setDescription(`<@${target.id}> has been muted.`)
     .addFields(
-      { name: "Member", value: `<@${target.id}>` },
       { name: "Duration", value: durationStr },
       { name: "Reason", value: reason },
       { name: "Muted By", value: `<@${interaction.user.id}>` },

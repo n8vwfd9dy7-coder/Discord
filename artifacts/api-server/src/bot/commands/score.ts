@@ -48,22 +48,16 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     submittedByDiscordId: interaction.user.id,
   });
 
-  const result = yourScore > theirScore ? "Win 🏆" : yourScore < theirScore ? "Loss ❌" : "Draw 🤝";
   const color = yourScore > theirScore ? 0x57f287 : yourScore < theirScore ? 0xed4245 : 0xfaa61a;
 
   const embed = scwEmbed()
-    .setTitle("📊 Match Result Reported")
+    .setTitle("Match Result")
     .setColor(color)
-    .addFields(
-      { name: "Your Team", value: activeCrew.name, inline: true },
-      { name: "vs", value: opponent, inline: true },
-      { name: "Score", value: `**${yourScore} – ${theirScore}**`, inline: true },
-      { name: "Result", value: result },
-      { name: "Reported By", value: `<@${interaction.user.id}>` },
-    )
-    .setTimestamp();
+    .setDescription(`**${activeCrew.name}** ${yourScore} - ${theirScore} **${opponent}**`)
+    .addFields({ name: "Reported By", value: `<@${interaction.user.id}>` });
 
   if (notes) embed.addFields({ name: "Notes", value: notes });
+  embed.setTimestamp();
 
   await interaction.editReply({ embeds: [embed] });
   if (interaction.guildId) {

@@ -15,7 +15,7 @@ export const data = new SlashCommandBuilder()
 
 export async function execute(interaction: ChatInputCommandInteraction) {
   if (!isMod(interaction)) {
-    await interaction.reply({ content: "You need the Founder, Senior Mod, or Mod role.", ephemeral: true });
+    await interaction.reply({ content: "You don't have permission to use this command.", ephemeral: true });
     return;
   }
 

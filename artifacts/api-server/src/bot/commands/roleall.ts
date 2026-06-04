@@ -38,8 +38,8 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     const embed = scwEmbed()
       .setTitle("✅ Role Assigned to All")
       .setColor(0x57f287)
+      .setDescription(`<@&${role.id}> has been assigned to all server members.`)
       .addFields(
-        { name: "Role", value: `<@&${role.id}>` },
         { name: "Members Updated", value: `${count}` },
         { name: "Assigned By", value: `<@${interaction.user.id}>` },
       )

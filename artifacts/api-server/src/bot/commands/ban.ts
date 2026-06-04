@@ -36,8 +36,8 @@ export async function execute(interaction: ChatInputCommandInteraction) {
   const embed = scwEmbed()
     .setTitle("🔨 Member Banned")
     .setColor(0xed4245)
+    .setDescription(`**${target.username}** (<@${target.id}>) has been banned from the server.`)
     .addFields(
-      { name: "Member", value: `<@${target.id}> (${target.username})` },
       { name: "Reason", value: reason },
       { name: "Banned By", value: `<@${interaction.user.id}>` },
     )

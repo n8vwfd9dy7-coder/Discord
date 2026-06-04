@@ -1,11 +1,11 @@
-import { SlashCommandBuilder, ChatInputCommandInteraction, EmbedBuilder } from "discord.js";
+import { SlashCommandBuilder, ChatInputCommandInteraction } from "discord.js";
 import { db, crewsTable, crewMembersTable } from "@workspace/db";
 import { eq, ilike } from "drizzle-orm";
 import { scwEmbed } from "../embed";
 
 export const data = new SlashCommandBuilder()
   .setName("roster")
-  .setDescription("Show a single crew's roster")
+  .setDescription("View a team's full roster")
   .addStringOption((opt) =>
     opt.setName("crew").setDescription("Crew name").setRequired(true),
   );
@@ -41,7 +41,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     members.length > 0
       ? members
           .map((m) => {
-            if (m.role === "owner") return `<@${m.discordId}> 👑 — Crew Owner`;
+            if (m.role === "owner") return `<@${m.discordId}> 👑 — Crew Owners`;
             if (m.role === "captain") return `<@${m.discordId}> — Captain`;
             return `<@${m.discordId}>`;
           })

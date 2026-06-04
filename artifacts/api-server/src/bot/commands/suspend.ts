@@ -19,7 +19,7 @@ export const data = new SlashCommandBuilder()
 
 export async function execute(interaction: ChatInputCommandInteraction) {
   if (!isMod(interaction)) {
-    await interaction.reply({ content: "You need the Founder, Senior Mod, or Mod role.", ephemeral: true });
+    await interaction.reply({ content: "You don't have permission to use this command.", ephemeral: true });
     return;
   }
 
@@ -31,7 +31,6 @@ export async function execute(interaction: ChatInputCommandInteraction) {
   const durationHours = interaction.options.getInteger("duration", true);
   const bail = interaction.options.getNumber("bail") ?? null;
 
-  const expiresAt = new Date(Date.now() + durationHours * 60 * 60 * 1000);
   const daysUntilExpiry = Math.ceil(durationHours / 24);
 
   await db.insert(suspensionsTable).values({
@@ -45,7 +44,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
   const embed = scwEmbed()
     .setTitle("⚠️ Player Suspended")
     .setColor(0xed4245)
-    .setDescription(`<@${target.id}> has been suspended.`)
+    .setDescription(`**${playerName}** (<@${target.id}>) has been suspended.`)
     .addFields(
       { name: "Duration", value: `${durationHours} hour(s)` },
       { name: "Expires", value: `in ${daysUntilExpiry} day${daysUntilExpiry !== 1 ? "s" : ""}` },

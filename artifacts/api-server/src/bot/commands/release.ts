@@ -71,7 +71,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
   const embed = scwEmbed()
     .setTitle("Player Released")
     .setColor(0xed4245)
-    .setDescription(`**${playerName}** has been released from **${activeCrew.name}**`)
+    .setDescription(`**${playerName}** (<@${member.discordId}>) has been released from **${activeCrew.name}**`)
     .addFields(
       { name: "Released By", value: `<@${interaction.user.id}>` },
       { name: "Roster", value: `${newCount}/${activeCrew.maxSize}` },

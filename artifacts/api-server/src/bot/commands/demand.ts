@@ -12,7 +12,7 @@ export const data = new SlashCommandBuilder()
   );
 
 export async function execute(interaction: ChatInputCommandInteraction) {
-  await interaction.deferReply({ ephemeral: true });
+  await interaction.deferReply();
 
   const guildId = interaction.guildId;
 
@@ -28,8 +28,6 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     }
   }
 
-  const reason = interaction.options.getString("reason") ?? "No reason provided";
-
   const [memberRecord] = await db
     .select({ crew: crewsTable, member: crewMembersTable })
     .from(crewMembersTable)
@@ -43,21 +41,18 @@ export async function execute(interaction: ChatInputCommandInteraction) {
   }
 
   if (memberRecord.member.role === "owner" || memberRecord.member.role === "captain") {
-    await interaction.editReply("Owners and captains cannot use `/demand`. Use `/appoint` to transfer ownership or `/demote` yourself first.");
+    await interaction.editReply(
+      "Owners and captains cannot use `/demand`. Use `/appoint` to transfer ownership or `/demote` yourself first.",
+    );
     return;
   }
 
   const crew = memberRecord.crew;
 
   const embed = scwEmbed()
-    .setTitle("📋 Transfer Demand")
+    .setTitle("Player Demand")
     .setColor(0xfaa61a)
     .setDescription(`<@${interaction.user.id}> has demanded their release from **${crew.name}**`)
-    .addFields(
-      { name: "Player", value: `<@${interaction.user.id}>` },
-      { name: "Current Team", value: crew.name },
-      { name: "Reason", value: reason },
-    )
     .setTimestamp();
 
   await interaction.editReply({ embeds: [embed] });
