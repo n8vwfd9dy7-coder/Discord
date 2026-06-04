@@ -7,15 +7,10 @@ import { postToLogChannel } from "../logChannel";
 
 export const data = new SlashCommandBuilder()
   .setName("disband")
-  .setDescription("Disband a team and remove all players (Mod+ only)")
+  .setDescription("Disband your team (Owner or Mod+ only)")
   .addStringOption((opt) => opt.setName("name").setDescription("Crew name").setRequired(true));
 
 export async function execute(interaction: ChatInputCommandInteraction) {
-  if (!isMod(interaction)) {
-    await interaction.reply({ content: "You don't have permission to use this command.", ephemeral: true });
-    return;
-  }
-
   await interaction.deferReply();
 
   const name = interaction.options.getString("name", true);
@@ -24,6 +19,12 @@ export async function execute(interaction: ChatInputCommandInteraction) {
 
   if (!crew) {
     await interaction.editReply(`No crew found named **${name}**.`);
+    return;
+  }
+
+  const isOwner = crew.ownerDiscordId === interaction.user.id;
+  if (!isOwner && !isMod(interaction)) {
+    await interaction.reply({ content: "You must be the crew owner or a mod to disband a team.", ephemeral: true });
     return;
   }
 

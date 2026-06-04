@@ -6,13 +6,13 @@ import { postToLogChannel } from "../logChannel";
 
 export const data = new SlashCommandBuilder()
   .setName("demand")
-  .setDescription("Demand to leave your current team")
+  .setDescription("Demand to leave your current team (Players only)")
   .addStringOption((opt) =>
     opt.setName("reason").setDescription("Reason for your demand (optional)").setRequired(false),
   );
 
 export async function execute(interaction: ChatInputCommandInteraction) {
-  await interaction.deferReply();
+  await interaction.deferReply({ ephemeral: true });
 
   const guildId = interaction.guildId;
 
@@ -31,7 +31,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
   const reason = interaction.options.getString("reason") ?? "No reason provided";
 
   const [memberRecord] = await db
-    .select({ crew: crewsTable })
+    .select({ crew: crewsTable, member: crewMembersTable })
     .from(crewMembersTable)
     .innerJoin(crewsTable, eq(crewMembersTable.crewId, crewsTable.id))
     .where(eq(crewMembersTable.discordId, interaction.user.id))
@@ -39,6 +39,11 @@ export async function execute(interaction: ChatInputCommandInteraction) {
 
   if (!memberRecord) {
     await interaction.editReply("You are not currently on a crew.");
+    return;
+  }
+
+  if (memberRecord.member.role === "owner" || memberRecord.member.role === "captain") {
+    await interaction.editReply("Owners and captains cannot use `/demand`. Use `/appoint` to transfer ownership or `/demote` yourself first.");
     return;
   }
 
