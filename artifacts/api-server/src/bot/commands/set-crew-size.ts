@@ -7,7 +7,7 @@ export const data = new SlashCommandBuilder()
   .setName("set-crew-size")
   .setDescription("Set the max roster size for a crew (Mod+ only)")
   .addStringOption((opt) => opt.setName("crew").setDescription("Crew name").setRequired(true))
-  .addIntegerOption((opt) => opt.setName("size").setDescription("Max roster size").setRequired(true).setMinValue(1).setMaxValue(50));
+  .addIntegerOption((opt) => opt.setName("size").setDescription("Max roster size (1–10)").setRequired(true).setMinValue(1).setMaxValue(10));
 
 export async function execute(interaction: ChatInputCommandInteraction) {
   if (!isMod(interaction)) {

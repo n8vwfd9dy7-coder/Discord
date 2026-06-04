@@ -16,7 +16,6 @@ import * as demand from "./commands/demand";
 import * as promote from "./commands/promote";
 import * as signPlayer from "./commands/sign-player";
 import * as releasePlayer from "./commands/release-player";
-import * as matchResults from "./commands/match-results";
 import * as league from "./commands/league";
 import * as addteam from "./commands/addteam";
 import * as disbandCrew from "./commands/disband-crew";
@@ -42,7 +41,6 @@ const ALL_COMMANDS: Command[] = [
   promote,
   signPlayer,
   releasePlayer,
-  matchResults,
   league,
   addteam,
   disbandCrew,

@@ -32,6 +32,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
       ownerDiscordId: ownerId,
       captainDiscordId: captainId,
       strikes,
+      maxSize: 10,
     }).returning();
 
     if (!crew) throw new Error("Insert failed");
