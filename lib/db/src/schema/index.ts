@@ -4,3 +4,6 @@ export * from "./matches";
 export * from "./suspensions";
 export * from "./transferDemands";
 export * from "./channelConfig";
+export * from "./warnings";
+export * from "./modStrikes";
+export * from "./transactionsConfig";

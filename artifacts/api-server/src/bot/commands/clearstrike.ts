@@ -1,25 +1,26 @@
 import { SlashCommandBuilder, ChatInputCommandInteraction } from "discord.js";
 import { db, crewsTable } from "@workspace/db";
-import { ilike, sql } from "drizzle-orm";
+import { ilike } from "drizzle-orm";
 import { isMod } from "../permissions";
 import { scwEmbed } from "../embed";
 import { postToLogChannel } from "../logChannel";
 
-const MAX_STRIKES = 3;
-
 export const data = new SlashCommandBuilder()
-  .setName("unstrike")
-  .setDescription("Remove the last strike from a crew (Mod+ only)")
-  .addStringOption((opt) => opt.setName("crew").setDescription("Crew name").setRequired(true));
+  .setName("clearstrike")
+  .setDescription("Clear all strikes from a team (Mod+ only)")
+  .addStringOption((opt) => opt.setName("crew").setDescription("Crew name").setRequired(true))
+  .addStringOption((opt) => opt.setName("reason").setDescription("Reason for clearing strikes").setRequired(false));
 
 export async function execute(interaction: ChatInputCommandInteraction) {
   if (!isMod(interaction)) {
-    await interaction.reply({ content: "You need the Founder, Senior Mod, or Mod role.", ephemeral: true });
+    await interaction.reply({ content: "You don't have permission to use this command.", ephemeral: true });
     return;
   }
 
   await interaction.deferReply();
+
   const crewName = interaction.options.getString("crew", true);
+  const reason = interaction.options.getString("reason") ?? "No reason provided";
 
   const [crew] = await db.select().from(crewsTable).where(ilike(crewsTable.name, crewName)).limit(1);
 
@@ -28,31 +29,21 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     return;
   }
 
-  if (crew.strikes === 0) {
-    await interaction.editReply(`**${crew.name}** has no strikes to remove.`);
-    return;
-  }
-
-  const [updated] = await db
-    .update(crewsTable)
-    .set({ strikes: sql`${crewsTable.strikes} - 1` })
-    .where(ilike(crewsTable.name, crewName))
-    .returning();
-
-  const newStrikes = updated?.strikes ?? crew.strikes - 1;
+  const prevStrikes = crew.strikes;
+  await db.update(crewsTable).set({ strikes: 0 }).where(ilike(crewsTable.name, crewName));
 
   const embed = scwEmbed()
-    .setTitle("✅ Strike Removed")
+    .setTitle("✅ Strikes Cleared")
     .setColor(0x57f287)
     .addFields(
       { name: "Team", value: `**${crew.name}**` },
-      { name: "Strikes", value: `${newStrikes}/${MAX_STRIKES}` },
-      { name: "Removed By", value: `<@${interaction.user.id}>` },
+      { name: "Strikes Cleared", value: `${prevStrikes} → 0` },
+      { name: "Reason", value: reason },
+      { name: "Cleared By", value: `<@${interaction.user.id}>` },
     )
     .setTimestamp();
 
   await interaction.editReply({ embeds: [embed] });
-
   if (interaction.guildId) {
     await postToLogChannel(interaction.client, interaction.guildId, "moderation", embed);
   }

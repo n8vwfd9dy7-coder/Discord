@@ -10,23 +10,30 @@ import {
 import { logger } from "../lib/logger";
 
 import * as help from "./commands/help";
-import * as crews from "./commands/crews";
 import * as roster from "./commands/roster";
 import * as demand from "./commands/demand";
+import * as appoint from "./commands/appoint";
+import * as crew from "./commands/crew";
 import * as promote from "./commands/promote";
-import * as signPlayer from "./commands/sign-player";
-import * as releasePlayer from "./commands/release-player";
-import * as league from "./commands/league";
+import * as demote from "./commands/demote";
+import * as release from "./commands/release";
+import * as score from "./commands/score";
 import * as addteam from "./commands/addteam";
-import * as disbandCrew from "./commands/disband-crew";
-import * as setCrewSize from "./commands/set-crew-size";
-import * as addRole from "./commands/add-role";
+import * as disband from "./commands/disband";
 import * as strike from "./commands/strike";
-import * as unstrike from "./commands/unstrike";
+import * as clearstrike from "./commands/clearstrike";
 import * as suspend from "./commands/suspend";
 import * as bail from "./commands/bail";
+import * as warn from "./commands/warn";
+import * as warns from "./commands/warns";
+import * as clearwarn from "./commands/clearwarn";
+import * as modstrike from "./commands/modstrike";
+import * as mute from "./commands/mute";
+import * as kick from "./commands/kick";
+import * as ban from "./commands/ban";
+import * as roleall from "./commands/roleall";
+import * as transactions from "./commands/transactions";
 import * as setup from "./commands/setup";
-import * as setChannel from "./commands/set-channel";
 
 type Command = {
   data: { name: string; toJSON: () => RESTPostAPIApplicationCommandsJSONBody };
@@ -35,23 +42,30 @@ type Command = {
 
 const ALL_COMMANDS: Command[] = [
   help,
-  crews,
   roster,
   demand,
+  appoint,
+  crew,
   promote,
-  signPlayer,
-  releasePlayer,
-  league,
+  demote,
+  release,
+  score,
   addteam,
-  disbandCrew,
-  setCrewSize,
-  addRole,
+  disband,
   strike,
-  unstrike,
+  clearstrike,
   suspend,
   bail,
+  warn,
+  warns,
+  clearwarn,
+  modstrike,
+  mute,
+  kick,
+  ban,
+  roleall,
+  transactions,
   setup,
-  setChannel,
 ];
 
 const commands = new Collection<string, Command>();

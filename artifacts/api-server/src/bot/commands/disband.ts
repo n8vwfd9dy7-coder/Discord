@@ -6,13 +6,13 @@ import { scwEmbed } from "../embed";
 import { postToLogChannel } from "../logChannel";
 
 export const data = new SlashCommandBuilder()
-  .setName("disband-crew")
-  .setDescription("Permanently delete a crew (Mod+ only)")
+  .setName("disband")
+  .setDescription("Disband a team and remove all players (Mod+ only)")
   .addStringOption((opt) => opt.setName("name").setDescription("Crew name").setRequired(true));
 
 export async function execute(interaction: ChatInputCommandInteraction) {
   if (!isMod(interaction)) {
-    await interaction.reply({ content: "You need the Founder, Senior Mod, or Mod role.", ephemeral: true });
+    await interaction.reply({ content: "You don't have permission to use this command.", ephemeral: true });
     return;
   }
 
@@ -39,12 +39,10 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     .addFields(
       { name: "Disbanded By", value: `<@${interaction.user.id}>` },
       { name: "Players Released", value: `${playerCount}` },
-      { name: "Role", value: "Deleted" },
     )
     .setTimestamp();
 
   await interaction.editReply({ embeds: [embed] });
-
   if (interaction.guildId) {
     await postToLogChannel(interaction.client, interaction.guildId, "transactions", embed);
   }

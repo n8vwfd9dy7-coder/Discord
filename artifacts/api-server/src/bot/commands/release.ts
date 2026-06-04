@@ -1,18 +1,32 @@
 import { SlashCommandBuilder, ChatInputCommandInteraction } from "discord.js";
-import { db, crewsTable, crewMembersTable } from "@workspace/db";
+import { db, crewsTable, crewMembersTable, transactionsConfigTable } from "@workspace/db";
 import { eq, and } from "drizzle-orm";
 import { scwEmbed } from "../embed";
 import { postToLogChannel } from "../logChannel";
 
 export const data = new SlashCommandBuilder()
-  .setName("release-player")
-  .setDescription("Release a player from your crew (Crew Owner / Captain only)")
+  .setName("release")
+  .setDescription("Release a player from your team (Owner/Captain only)")
   .addStringOption((opt) =>
     opt.setName("player").setDescription("Player's name / gamertag").setRequired(true),
   );
 
 export async function execute(interaction: ChatInputCommandInteraction) {
   await interaction.deferReply();
+
+  const guildId = interaction.guildId;
+
+  if (guildId) {
+    const [cfg] = await db
+      .select()
+      .from(transactionsConfigTable)
+      .where(eq(transactionsConfigTable.guildId, guildId))
+      .limit(1);
+    if (cfg?.locked) {
+      await interaction.editReply("🔒 Transactions are currently locked. Releases are disabled.");
+      return;
+    }
+  }
 
   const playerName = interaction.options.getString("player", true);
 
@@ -36,14 +50,9 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     return;
   }
 
-  const allMembers = await db
-    .select()
-    .from(crewMembersTable)
-    .where(eq(crewMembersTable.crewId, activeCrew.id));
+  const allMembers = await db.select().from(crewMembersTable).where(eq(crewMembersTable.crewId, activeCrew.id));
 
-  const member = allMembers.find(
-    (m) => m.displayName.toLowerCase() === playerName.toLowerCase(),
-  );
+  const member = allMembers.find((m) => m.displayName.toLowerCase() === playerName.toLowerCase());
 
   if (!member) {
     await interaction.editReply(`No player named **${playerName}** found on **${activeCrew.name}**.`);
@@ -62,7 +71,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
   const embed = scwEmbed()
     .setTitle("Player Released")
     .setColor(0xed4245)
-    .setDescription(`<@${member.discordId}> has been released from **${activeCrew.name}**`)
+    .setDescription(`**${playerName}** has been released from **${activeCrew.name}**`)
     .addFields(
       { name: "Released By", value: `<@${interaction.user.id}>` },
       { name: "Roster", value: `${newCount}/${activeCrew.maxSize}` },
@@ -70,8 +79,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     .setTimestamp();
 
   await interaction.editReply({ embeds: [embed] });
-
-  if (interaction.guildId) {
-    await postToLogChannel(interaction.client, interaction.guildId, "transactions", embed);
+  if (guildId) {
+    await postToLogChannel(interaction.client, guildId, "transactions", embed);
   }
 }

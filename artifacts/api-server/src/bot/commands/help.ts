@@ -1,52 +1,60 @@
-import { SlashCommandBuilder, ChatInputCommandInteraction, EmbedBuilder } from "discord.js";
+import { SlashCommandBuilder, ChatInputCommandInteraction } from "discord.js";
+import { scwEmbed } from "../embed";
 
 export const data = new SlashCommandBuilder()
   .setName("help")
-  .setDescription("Show all available commands");
+  .setDescription("View all available commands");
 
 export async function execute(interaction: ChatInputCommandInteraction) {
-  const embed = new EmbedBuilder()
-    .setTitle("👀 SCW Preseason — Commands")
+  const embed = scwEmbed()
+    .setTitle("SCW Preseason — Commands")
     .setColor(0x5865f2)
     .addFields(
       {
-        name: "👀 Everyone",
+        name: "🌐 Everyone",
         value: [
-          "`/help` — Show all commands",
-          "`/crews` — All crews and rosters",
-          "`/roster [crew]` — Single crew's roster",
-          "`/demand [player] [crew]` — Submit a transfer demand",
+          "`/help` — View all commands",
+          "`/roster` — View a team's roster",
+          "`/demand` — Demand to leave your current team",
         ].join("\n"),
       },
       {
-        name: "⭐ Crew Owner",
-        value: ["`/promote @user [crew]` — Promote a user to captain"].join("\n"),
-      },
-      {
-        name: "⭐ Crew Owner / Captain",
+        name: "👑 Owner Only",
         value: [
-          "`/sign-player [player] @user` — Sign a player to your crew",
-          "`/release-player [player]` — Release a player from your crew",
-          "`/match-results [t1] [s1] [t2] [s2]` — Post a match result",
+          "`/appoint` — Appoint a new owner to your team",
+          "`/crew rename` — Rename your crew",
         ].join("\n"),
       },
       {
-        name: "🛡️ Founder / Co Owner / Commissioner / Community Admin / Head Mod / Senior Mod",
+        name: "🏅 Owner / Captain",
         value: [
-          "`/league` — League standings",
-          "`/addteam [name] [owner] [captain] [strikes]` — Create a new crew",
-          "`/disband-crew [name]` — Permanently delete a crew",
-          "`/set-crew-size [crew] [size]` — Set max roster size",
-          "`/add-role @user [role]` — Assign a Discord role",
-          "`/strike [crew] [reason]` — Strike a crew",
-          "`/unstrike [crew]` — Remove a crew's last strike",
-          "`/suspend [player] @user [reason]` — Suspend a player",
-          "`/bail [player] @user` — Lift a suspension",
+          "`/promote` — Give a player a Captain role",
+          "`/demote` — Remove a Captain role",
+          "`/release` — Release a player from your team",
+          "`/score` — Report a match result",
         ].join("\n"),
       },
       {
-        name: "👑 Server Owner",
-        value: ["`/setup` — Manual setup guide"].join("\n"),
+        name: "🔨 Mod+",
+        value: [
+          "`/addteam` — Create a new team",
+          "`/disband` — Disband a team",
+          "`/strike` — Give a team a strike (3 = disband)",
+          "`/clearstrike` — Clear all strikes from a team",
+          "`/suspend` — Suspend a player",
+          "`/bail` — Remove a player's suspension early",
+          "`/warn` — Warn a member (DM sent)",
+          "`/warns` — View warnings for a member",
+          "`/clearwarn` — Remove all warnings from a member",
+          "`/modstrike` — Give a mod a strike (3 = alert)",
+          "`/mute` — Timeout a member",
+          "`/kick` — Kick a member from the server",
+          "`/ban` — Ban a member from the server",
+          "`/roleall` — Assign a role to every member",
+          "`/transactions lock` — Lock signings & releases",
+          "`/transactions unlock` — Unlock signings & releases",
+          "`/setup` — Configure bot channels and roles",
+        ].join("\n"),
       },
     )
     .setTimestamp();

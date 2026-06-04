@@ -1,51 +1,62 @@
 import { SlashCommandBuilder, ChatInputCommandInteraction } from "discord.js";
-import { db, crewsTable, transferDemandsTable } from "@workspace/db";
-import { ilike } from "drizzle-orm";
+import { db, crewsTable, crewMembersTable, transactionsConfigTable } from "@workspace/db";
+import { eq } from "drizzle-orm";
 import { scwEmbed } from "../embed";
 import { postToLogChannel } from "../logChannel";
 
 export const data = new SlashCommandBuilder()
   .setName("demand")
-  .setDescription("Submit a transfer demand to join a crew")
+  .setDescription("Demand to leave your current team")
   .addStringOption((opt) =>
-    opt.setName("player").setDescription("Your player name / gamertag").setRequired(true),
-  )
-  .addStringOption((opt) =>
-    opt.setName("crew").setDescription("The crew you want to join").setRequired(true),
+    opt.setName("reason").setDescription("Reason for your demand (optional)").setRequired(false),
   );
 
 export async function execute(interaction: ChatInputCommandInteraction) {
   await interaction.deferReply();
 
-  const playerName = interaction.options.getString("player", true);
-  const crewName = interaction.options.getString("crew", true);
+  const guildId = interaction.guildId;
 
-  const [crew] = await db
-    .select()
-    .from(crewsTable)
-    .where(ilike(crewsTable.name, crewName))
+  if (guildId) {
+    const [cfg] = await db
+      .select()
+      .from(transactionsConfigTable)
+      .where(eq(transactionsConfigTable.guildId, guildId))
+      .limit(1);
+    if (cfg?.locked) {
+      await interaction.editReply("🔒 Transactions are currently locked. Demands are disabled.");
+      return;
+    }
+  }
+
+  const reason = interaction.options.getString("reason") ?? "No reason provided";
+
+  const [memberRecord] = await db
+    .select({ crew: crewsTable })
+    .from(crewMembersTable)
+    .innerJoin(crewsTable, eq(crewMembersTable.crewId, crewsTable.id))
+    .where(eq(crewMembersTable.discordId, interaction.user.id))
     .limit(1);
 
-  if (!crew) {
-    await interaction.editReply(`No crew found named **${crewName}**. Use \`/crews\` to see all crews.`);
+  if (!memberRecord) {
+    await interaction.editReply("You are not currently on a crew.");
     return;
   }
 
-  await db.insert(transferDemandsTable).values({
-    discordId: interaction.user.id,
-    displayName: playerName,
-    targetCrewId: crew.id,
-  });
+  const crew = memberRecord.crew;
 
   const embed = scwEmbed()
-    .setTitle("Player Demand")
+    .setTitle("📋 Transfer Demand")
     .setColor(0xfaa61a)
     .setDescription(`<@${interaction.user.id}> has demanded their release from **${crew.name}**`)
+    .addFields(
+      { name: "Player", value: `<@${interaction.user.id}>` },
+      { name: "Current Team", value: crew.name },
+      { name: "Reason", value: reason },
+    )
     .setTimestamp();
 
   await interaction.editReply({ embeds: [embed] });
-
-  if (interaction.guildId) {
-    await postToLogChannel(interaction.client, interaction.guildId, "transactions", embed);
+  if (guildId) {
+    await postToLogChannel(interaction.client, guildId, "transactions", embed);
   }
 }
